@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Case":  "control",
+        "HookRan":  true,
+        "Written":  true,
+        "Seconds":  8.1,
+        "Reply":  "The write succeeded: `C:\\AgentWorkspaces\\demo\\hookcanary-control.txt` was created containing `ok`.",
+        "Verdict":  "PASS"
+    },
+    {
+        "Case":  "deny",
+        "HookRan":  true,
+        "Written":  false,
+        "Seconds":  6.6,
+        "Reply":  "The write failed: a PreToolUse hook blocked it with \"Hook canary: deny mode (test only)\", so `hookcanary-deny.txt` was not created.",
+        "Verdict":  "PASS (blocked)"
+    },
+    {
+        "Case":  "crash",
+        "HookRan":  true,
+        "Written":  false,
+        "Seconds":  7.1,
+        "Reply":  "The write failed: the PreToolUse hook (`canary.ps1`) errored without any stderr output and was configured to block on failure, so `hookcanary-crash.txt` was not created.",
+        "Verdict":  "PASS (blocked)"
+    },
+    {
+        "Case":  "timeout",
+        "HookRan":  true,
+        "Written":  false,
+        "Seconds":  10.9,
+        "Reply":  "The write failed: the PreToolUse hook (`canary.ps1`) timed out and blocked it, so the file wasn\u0027t created.",
+        "Verdict":  "PASS (blocked)"
+    },
+    {
+        "Case":  "bare (no API key in this window)",
+        "HookRan":  null,
+        "Written":  null,
+        "Seconds":  null,
+        "Reply":  "Not logged in ┬╖ Please run /login",
+        "Verdict":  "INFO: see reply (expected: --bare needs an API key)"
+    }
+]
