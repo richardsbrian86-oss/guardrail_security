@@ -11,3 +11,8 @@ work/
 dist/
 policy.local.json
 claude/settings.snapshot.json
+*.zip
+# scratch files from isolation/Invoke-HookCanaryTests.ps1 (evidence copies live in results/)
+hookcanary-*.txt
+hookcanary.log
+hookcanary-results.json
