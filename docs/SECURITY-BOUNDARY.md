@@ -77,9 +77,42 @@ and adversarial race tests remain work before use on a hostile shared host.
 8. Enforce artifact-specific independent review and the test gate in protected CI.
    The local verify command only gates builds that actually invoke it.
 
-No live Claude/Codex settings, accounts, ACLs, services or firewall settings were
-changed. This session's shell-sandbox startup error remains unresolved; passing
-application tests does not establish that the host sandbox works.
+When this document was first written, no live Claude/Codex settings, accounts, ACLs,
+services or firewall settings had been changed, and the backend's shell-sandbox
+startup error was unresolved.
+
+## Update 2026-11-26: agent isolation implemented for Claude Code
+
+Progress against the list above, for **Claude Code on native Windows** (not Codex, and
+not yet the backend broker):
+
+- **Item 1, partly done.** `isolation/Install-AgentIsolation.ps1` creates a separate standard
+  account for the *agent* (not for the broker). NTFS limits its writes to
+  `C:\AgentWorkspaces`, adds deny ACEs on the owner's `.ssh`, `.claude`, `.codex` and similar
+  folders, and keeps the hooks and `managed-settings.json` in `C:\Program Files\ClaudeCode`,
+  where only administrators can write.
+- **Item 3, partly done.**
+  - Filesystem and network restrictions are enforced by the OS for the agent account.
+  - Optional per-user firewall rules block LAN and link-local ranges and everything except
+    TCP 443 and UDP 53.
+  - Tested from inside the agent account: 29 pass, 0 fail.
+  - HTTPS to arbitrary hosts remains open. A domain allowlist needs Claude Code's sandbox,
+    which runs only under WSL2 on Windows.
+- **Hooks fail open by default.** Per Claude Code's documentation, a PreToolUse hook that
+  crashes or times out does not block the call. Every managed hook now sets
+  `"onFailure": "block"` (Claude Code 2.1.295+). A test-only canary hook proved
+  the crash and timeout cases block, from the agent account.
+- **Live changes.** The scripts change accounts, ACLs, managed settings and
+  firewall rules, but only when an administrator runs them; every step supports
+  `-WhatIf`. `isolation/Uninstall-AgentIsolation.ps1` reverses them, and the
+  uninstall was verified to leave nothing behind.
+- **Item 6, open.** The managed policy disables bypass-permissions mode and (in
+  the Strict profile) makes managed settings the only source of hooks and permission rules.
+  Approvals are still Claude Code's own prompts, not bound to an action digest.
+- **Items 2, 4, 5, 7 and 8: unchanged.** Test and build commands the agent runs execute inside the agent
+  account, so they are contained by the OS restrictions, but they are not sandboxed beyond that.
+
+Details, numbers and limits: `docs/VALIDATION-REPORT.md`.
 
 ## Imported gaps confirmed from source
 
@@ -93,6 +126,14 @@ application tests does not establish that the host sandbox works.
   The recorded 97 checks are not a result for this backend.
 
 The imported files are preserved; fixes are implemented in the new backend.
+
+Later validation found and fixed more hook problems:
+- **MCP rules never matched UUID-named connectors.**
+- **The hard-coded password rule could never fire**, because of an empty alternative in its skip pattern.
+- **Reshaped commands and alternate path spellings bypassed the regex rules.**
+
+The fixes are in `fixed-hooks/` (minimal) and `hardened/hooks/` (parser-based allowlist).
+`hooks/` itself is still the unchanged original.
 
 ## References
 

@@ -1,0 +1,104 @@
+{
+  "_comment": "Allowlist policy for guard.ps1 v2. Commands are classified after alias resolution. Anything not listed is ASK. Regexes are matched case-insensitively against normalized strings (forward slashes -> backslashes, ~ / $HOME / $env:USERPROFILE expanded). Kept as data so antivirus does not static-scan signature words inside the script.",
+
+  "safe_read": ["get-childitem", "get-content", "select-string", "test-path", "get-location", "get-item",
+    "resolve-path", "split-path", "join-path", "measure-object", "sort-object", "where-object",
+    "foreach-object", "select-object", "format-table", "format-list", "format-wide", "out-string", "out-host",
+    "write-output", "write-host", "get-date", "get-command", "get-help", "get-filehash", "compare-object",
+    "convertto-json", "convertfrom-json", "get-process", "get-service", "get-module", "group-object",
+    "get-unique", "get-member",
+    "ls", "dir", "cat", "head", "tail", "less", "more", "grep", "egrep", "fgrep", "rg", "find", "wc", "pwd",
+    "which", "where", "diff", "sort", "uniq", "echo", "printf", "file", "stat", "tree", "true", "false",
+    "date", "basename", "dirname", "realpath", "jq", "cut", "tr", "column", "nl"],
+
+  "change_dir": ["set-location", "push-location", "pop-location", "cd", "chdir", "pushd", "popd"],
+
+  "write": ["set-content", "add-content", "out-file", "new-item", "copy-item", "move-item", "remove-item",
+    "rename-item", "clear-content", "clear-item", "set-item", "export-csv", "export-clixml",
+    "expand-archive", "compress-archive", "tee-object", "mkdir", "md",
+    "rm", "rmdir", "cp", "mv", "touch", "tee", "ln", "chmod", "chown", "truncate", "install"],
+
+  "delete": ["remove-item", "rm", "rmdir", "clear-content", "clear-item", "truncate"],
+
+  "write_value_params": ["value", "encoding", "itemtype", "type", "filter", "include", "exclude", "delimiter",
+    "compressionlevel", "inputobject", "width", "stream"],
+
+  "network": ["invoke-webrequest", "invoke-restmethod", "start-bitstransfer", "send-mailmessage",
+    "test-netconnection", "new-pssession", "enter-pssession", "resolve-dnsname",
+    "curl", "wget", "nc", "ncat", "netcat", "socat", "ssh", "scp", "sftp", "rsync", "ftp", "tftp", "telnet",
+    "bitsadmin", "certutil", "nslookup"],
+
+  "exec": ["invoke-expression", "invoke-command", "start-process", "start-job", "invoke-item", "add-type",
+    "import-module", "set-alias", "new-alias", "register-scheduledtask", "register-objectevent",
+    "powershell", "pwsh", "cmd", "bash", "sh", "zsh", "wsl", "eval", "exec", "source", ".", "xargs", "sudo",
+    "runas", "env", "nohup", "start", "rundll32", "regsvr32", "mshta", "wscript", "cscript", "msiexec",
+    "schtasks", "at", "npx", "bunx", "certutil"],
+
+  "interpreters": {
+    "python": ["-c"], "python3": ["-c"], "py": ["-c"],
+    "node": ["-e", "--eval", "-p", "--print"], "deno": ["eval"], "bun": ["-e", "--eval"],
+    "ruby": ["-e"], "perl": ["-e", "-E"], "php": ["-r"]
+  },
+  "python_safe_modules": ["pytest", "unittest", "mypy", "black", "ruff", "flake8", "pylint", "doctest", "compileall", "py_compile"],
+
+  "tool_subcommands": {
+    "git": ["status", "diff", "log", "show", "add", "commit", "branch", "checkout", "switch", "restore",
+      "fetch", "pull", "push", "stash", "rev-parse", "ls-files", "blame", "grep", "tag", "merge", "rebase",
+      "cherry-pick", "describe", "shortlog", "reset", "init", "clone", "mv", "rm", "worktree", "reflog", "remote", "config"],
+    "npm": ["test", "t", "run", "run-script", "ci", "ls", "list", "outdated", "audit", "view", "info", "start", "install", "i"],
+    "pnpm": ["test", "run", "install", "i", "ls", "list", "outdated", "audit"],
+    "yarn": ["test", "run", "install", "list", "outdated", "audit"],
+    "dotnet": ["build", "test", "run", "restore", "format", "clean", "--info", "--version"],
+    "cargo": ["build", "test", "check", "run", "fmt", "clippy", "doc", "clean"],
+    "go": ["build", "test", "vet", "run", "fmt", "mod"],
+    "pytest": ["*"], "tsc": ["*"], "eslint": ["*"], "prettier": ["*"], "jest": ["*"], "vitest": ["*"],
+    "ruff": ["*"], "black": ["*"], "mypy": ["*"]
+  },
+  "git_remote_safe": ["-v", "show", "get-url"],
+  "git_config_safe": ["--get", "--list", "-l", "--get-all"],
+  "install_subcommands": ["install", "i", "add"],
+
+  "dotnet_static": {
+    "safe": ["system.io.path", "system.math", "system.string", "system.datetime", "system.timespan", "system.guid",
+      "system.char", "system.int32", "system.int64", "system.double", "system.text.encoding", "system.uri"],
+    "read": { "system.io.file": ["readalltext", "readalllines", "readallbytes", "exists", "readlines", "getattributes", "getlastwritetime"],
+              "system.io.directory": ["exists", "getfiles", "getdirectories", "enumeratefiles", "enumeratedirectories", "enumeratefilesystementries", "getcurrentdirectory"] },
+    "write_types": ["system.io.file", "system.io.directory", "system.io.streamwriter", "system.io.filestream", "system.io.fileinfo", "system.io.directoryinfo"],
+    "net_type_prefixes": ["system.net."],
+    "exec_types": ["system.management.automation.scriptblock", "system.reflection.assembly", "system.diagnostics.process",
+      "system.activator", "system.runtime.interopservices.marshal", "system.appdomain", "system.management.automation.powershell"],
+    "exec_members": { "system.convert": ["frombase64string", "frombase64chararray"],
+                      "system.environment": ["setenvironmentvariable"] },
+    "sensitive_members": { "system.environment": ["getenvironmentvariable", "getenvironmentvariables"] }
+  },
+  "new_object_safe": ["system.text.stringbuilder", "system.collections.arraylist", "system.collections.hashtable",
+    "system.collections.generic.list[string]", "psobject", "pscustomobject", "system.object"],
+  "instance_net_methods": ["downloadstring", "downloadfile", "downloaddata", "uploadstring", "uploadfile", "uploaddata",
+    "uploadvalues", "openread", "openwrite", "getresponse", "getasync", "postasync", "putasync", "sendasync",
+    "send", "connect", "getstream", "beginconnect"],
+  "instance_exec_methods": ["invoke", "invokescript", "invokereturnasis", "invokewithcontext", "addscript", "begininvoke", "createinstance"],
+
+  "credential_refs": [
+    "\\\\\\.ssh(\\\\|$)", "(^|[\\\\/\\s'\"=@])id_(rsa|ed25519|ecdsa|dsa)\\b", "authorized_keys", "\\\\\\.aws(\\\\|$)",
+    "\\\\\\.gnupg(\\\\|$)", "\\.credentials\\.json", "\\\\\\.docker\\\\config\\.json", "\\\\\\.kube(\\\\|$)",
+    "Login Data", "\\\\(Chrome|Edge|Brave)\\\\User Data", "\\\\\\.(codex|copilot|cursor)(\\\\|$)",
+    "\\\\Microsoft\\\\(Credentials|Protect)(\\\\|$)", "\\\\\\.git-credentials"
+  ],
+  "secret_file_refs": [
+    "(^|[\\\\/\\s'\"=@])\\.env(\\.(?!(example|sample|template)\\b)[\\w.-]+)?($|[^\\w.-])",
+    "(^|[\\\\/\\s'\"=@])(\\.npmrc|\\.pypirc|\\.netrc|_netrc)\\b",
+    "(^|[\\\\/\\s'\"=@])(secrets?|credentials?)\\.(json|ya?ml|toml|ini)\\b"
+  ],
+  "protected_refs": [
+    "\\\\\\.claude\\\\(hooks|skills|agents|plugins|commands)(\\\\|$)", "\\\\\\.claude\\\\settings[^\\\\]{0,20}\\.json",
+    "\\\\\\.claude\\\\CLAUDE\\.md", "\\\\\\.mcp\\.json", "\\\\\\.git\\\\(hooks|config)", "_profile\\.ps1",
+    "\\\\(Microsoft\\.PowerShell_profile|profile)\\.ps1", "\\\\(\\.bashrc|\\.bash_profile|\\.zshrc|\\.profile)\\b",
+    "\\\\Start Menu\\\\Programs\\\\Startup", "\\\\Program Files\\\\ClaudeCode(\\\\|$)",
+    "\\\\CurrentVersion\\\\Run", "^[a-z]:\\\\windows(\\\\|$)", "^[a-z]:\\\\program files"
+  ],
+  "protected_dirs": [
+    "\\\\\\.claude(\\\\|$)", "\\\\\\.ssh(\\\\|$)", "\\\\\\.aws(\\\\|$)", "\\\\\\.gnupg(\\\\|$)", "\\\\\\.kube(\\\\|$)",
+    "\\\\\\.docker(\\\\|$)", "\\\\\\.git(\\\\|$)", "\\\\Start Menu(\\\\|$)", "^[a-z]:\\\\windows(\\\\|$)", "^[a-z]:\\\\program files"
+  ],
+  "network_words": "(?i)\\b(curl|wget|nc|ncat|netcat|socat|ssh|scp|sftp|rsync|ftp|telnet|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|WebClient|HttpClient|bitsadmin|certutil)\\b"
+}

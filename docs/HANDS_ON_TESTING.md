@@ -40,13 +40,33 @@ The appropriate conclusion is:
 
 > Windows remains the primary verified development environment. Linux results are partial smoke-test observations and identify a future cross-platform testing opportunity.
 
-## Remaining verification work
+## Update 2026-11: recorded Windows evidence
 
-- Capture and retain the exact Windows build-gate output.
-- Record which Linux requests were allowed or denied, with sanitized request and response examples.
-- Verify audit records for denied operations.
-- Test actual AI-tool entry points and direct-write bypass paths in a disposable workspace.
-- Design Linux-specific tests before claiming comparable cross-platform enforcement.
+These results were captured on one Windows 11 Home PC. Raw outputs are in `results/` and
+the full write-up is in `docs/VALIDATION-REPORT.md`.
+
+- **Build gate:** `python -I verify.py` ran 31 tests, all OK, none skipped, exit 0.
+  This repository's backend and tests are byte-identical (ignoring line endings) to the copy that ran.
+- **Backend, 81 agent-style requests** (`harness/broker_agent_eval.py`):
+  - Every capability-escalation, schema and path-escape attempt was denied.
+  - The audit database held no paths, content or secrets.
+  - Documented gaps: 4 secret shapes that bypass detection, and lock contention (2 of 8 parallel agents succeeded).
+- **Hooks:**
+  - The original regex hook, the minimal fixes and the parser-based hook were all run on the same suites.
+  - A 30-case holdout set, written after tuning, gives the fair comparison: 14 → 14 → 24 pass, with 0 false positives for the hardened hook.
+- **Real AI-tool entry point:**
+  - Claude Code 2.1.332 ran as a separate low-privilege account with managed hooks.
+  - Inside that account, `isolation/Test-AgentIsolation.ps1` passed 29 checks with 0 failures.
+  - A test-only canary hook showed that crashing and timed-out hooks block the call.
+  - Uninstalling left nothing behind (13/13 checks), and reinstalling returned to 29/29.
+
+Verification status of the earlier list:
+
+- [x] Capture and retain the exact Windows build-gate output (above).
+- [ ] Record which Linux requests were allowed or denied, with sanitized request and response examples.
+- [x] Verify audit records for denied operations: the audit DB records denials as fixed reason codes and holds no caller-supplied data.
+- [x] Test actual AI-tool entry points and direct-write bypass paths in a disposable workspace (Claude Code only; Codex not tested).
+- [ ] Design Linux-specific tests before claiming comparable cross-platform enforcement.
 
 ## Evidence hygiene
 

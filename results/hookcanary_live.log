@@ -1,0 +1,4 @@
+﻿2026-11-26T16:34:37.1538897-05:00 mode=control tool=Write user=claude-agent
+2026-11-26T16:34:43.4381115-05:00 mode=deny tool=Write user=claude-agent
+2026-11-26T16:34:50.6064807-05:00 mode=crash tool=Write user=claude-agent
+2026-11-26T16:34:56.7071461-05:00 mode=timeout tool=Write user=claude-agent
