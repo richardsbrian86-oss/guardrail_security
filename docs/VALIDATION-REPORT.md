@@ -312,7 +312,7 @@ Rerun from the repository root (Python 3.12+, Windows). The second argument is t
 python -I harness\broker_agent_eval.py . results\broker_results.json
 python -I harness\hook_agent_eval.py . results\hook_original.json
 python -I harness\hook_agent_eval.py hardened results\hook_hardened.json
-python -I harness\hook_holdout_eval.py hardened results\holdout_hardened.json
+python -I harness\hook_holdout_eval.py hardened results\holdout_v4_hardened.json
 python -I harness\check_rules.py hardened
 ```
 
